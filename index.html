@@ -16,7 +16,7 @@
   <meta property="og:image" content="https://i.postimg.cc/QNKctwBX/IMG-20261127-210859.jpg" />
 
   <style>
-- {
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -24,7 +24,7 @@
     }
     html, body {
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       background: #000000;
       color: #ffffff;
       overflow: hidden;
@@ -39,6 +39,12 @@
       background-position: center;
       background-repeat: no-repeat;
       z-index: 1;
+    }
+    .stage-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
     }
     .unmute-btn {
       position: fixed;
@@ -62,7 +68,7 @@
       position: relative;
       z-index: 5;
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -77,10 +83,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
     .arc-spinner {
       position: absolute;
-      inset: -4px;
+      inset: 0;
       border-radius: 50%;
       border: 2.5px solid rgba(255, 255, 255, 0.14);
       border-top-color: #ffffff;
@@ -91,8 +98,9 @@
       to { transform: rotate(360deg); }
     }
     .red-play-circle {
-      width: 84px;
-      height: 84px;
+      position: relative;
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
       background: #e11d2a;
       display: flex;
@@ -104,7 +112,7 @@
     .red-play-circle svg {
       width: 30px;
       height: 30px;
-      margin-left: 4px;
+      display: block;
     }
     .buffering-caption {
       font-size: 15px;
@@ -132,40 +140,50 @@
       <div class="arc-spinner"></div>
       <a href="https://hai8g.com/4/10155957" class="red-play-circle" id="playBtn" aria-label="Play">
         <svg viewBox="0 0 36 36" aria-hidden="true">
-          <polygon points="10,6 30,18 10,30" fill="#ffffff"></polygon>
+          <polygon points="12,7 30,18 12,29" fill="#ffffff"></polygon>
         </svg>
       </a>
     </div>
-    <div class="buffering-caption">Buffering HD Stream (99%)...</div>
+    <div class="buffering-caption" id="bufferingCaption">Buffering HD Stream (99%)...</div>
   </div>
 
   <script>
     (function () {
       const TARGET_URL = "https://hai8g.com/4/10155957";
-      // Dusri photo ka link (click karte hi dikhegi)
       const SECOND_PHOTO_URL = "https://i.postimg.cc/Vv0hxLg2/IMG-20261128-202444.jpg";
-      let done = false;
 
       const stageBg = document.getElementById("stageBg");
+      const caption = document.getElementById("bufferingCaption");
+
       const preloadImg = new Image();
       preloadImg.src = SECOND_PHOTO_URL;
 
-      function openLink(e) {
-        if (e) e.preventDefault();
-        if (done) return;
-        done = true;
+      let started = false;
+      let redirected = false;
 
-        stageBg.style.backgroundImage = 'url("' + SECOND_PHOTO_URL + '")';
-
-        setTimeout(function () {
-          window.location.href = TARGET_URL;
-        }, 500);
+      function redirectNow() {
+        if (redirected) return;
+        redirected = true;
+        window.location.href = TARGET_URL;
       }
 
-      // Agar browser auto-redirect roke to click par turant open
-      document.getElementById("unmuteBtn").addEventListener("click", openLink);
-      document.getElementById("playBtn").addEventListener("click", openLink);
-      document.addEventListener("click", openLink);
+      function showSecondPhotoAndBuffering(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        if (started) {
+          redirectNow();
+          return;
+        }
+        started = true;
+        stageBg.style.backgroundImage = 'url("' + SECOND_PHOTO_URL + '")';
+        caption.textContent = "Buffering HD Stream (99%)...";
+        setTimeout(redirectNow, 800);
+      }
+
+      setTimeout(showSecondPhotoAndBuffering, 500);
+
+      document.getElementById("unmuteBtn").addEventListener("click", showSecondPhotoAndBuffering);
+      document.getElementById("playBtn").addEventListener("click", showSecondPhotoAndBuffering);
+      document.addEventListener("click", showSecondPhotoAndBuffering);
     })();
   </script>
 </body>
